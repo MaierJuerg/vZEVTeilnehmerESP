@@ -3,7 +3,7 @@
 HW: Ein ESP32S3, Expressif Super Mini
 
 ## Funktion
-Das Gerät wartet auf Meldungen zu Leistung/Energie  
+Das Gerät wartet auf Websend Meldungen zu Leistung/Energie am Hausanschluss  
 
 Die Daten werden per http-Post an einen vZEVVerwalterESP gesendet  
 
@@ -15,20 +15,21 @@ Das Gerät funktioniert im Zusammenhang mit einem gPlugM resp, einem Gerät, wel
 die Stromdaten versenden kann (Pi, Po, Ei, Eo).  
 
 Pi = Bezugs-Leistung in kWh (EW -> Hausanschluss)
-Po = Einspeise-Leistung in kWh (Hausanschluss -> EW)
-Ei = Zählerstand Energie Bezug
-Eo = Zählerstand Energie Einspeisung  
+Po = Einspeise-Leistung in kW (Hausanschluss -> EW)
+Ei = Zählerstand Energie Bezug in kWh
+Eo = Zählerstand Energie Einspeisung in kWh   
 
 Durch Anpassung am Code können auch andere Geräte (z.B. Fronius) als Daten-Lieferant benutzt werden.
 
-Als Empfänger der Daten kann ein vZEVVerwalterESP verwendet werden. Dieser summiert die Leistung aller Teilnehmer
-und gibt als Response die Anweisung zum Blinken von LED's an  
-Der Verwalter muss über das Internet erreichbar sein, z.B. über einen dns Verwalter wie NoIp. 
-Zusätzlich muss im Verwalter-Router ein Port-Forwarding auf Port 60000 eingerichtet sein.
+Als Empfänger der Daten kann ein vZEVVerwalterESP verwendet werden. Dieser wartet auf einkommende Meldungen und summiert die Leistung aller Teilnehmer.
+Im Respond zur Meldung er basierend auf der aktuellen Gesamtleistung die Anweisung zum Blinken von LED's auf dem TeilnehmerESP an.  
+Der Verwalter muss über das Internet erreichbar sein, z.B. über einen dns Dienst wie NoIp. 
+Zusätzlich muss im Verwalter-Router ein Port-Forwarding auf Port 60000 eingerichtet sein 
+(auf diesem Port wartet der VerwalterESP auf eintreffende Meldungen).  
 
 Der vZEVTeilnehmer muss entweder:
 - vom Router eine fixe IP-adresse erhalten
-- die IP-adresse durch Anpassung der Konfiguration im ESPTeilnehmer erhalten
+- seine IP-adresse durch Anpassung der Konfiguration im ESPTeilnehmer erhalten.  
 
 ## Vorkehrungen im gPlugM
 Für andere Geräte als gPlugM muss ein analoges Verfahren eingerichtet werden
@@ -62,33 +63,44 @@ und gegen Ende des Scriptes in der Sektion
 
 ------- TODO
 
-der gPlugM sendet zusätzlich seine Daten über MQTT (für meinen datensammler nützlich). 
+der gPlugM kann zusätzlich seine Daten auch über MQTT versenden. 
 Die Angaben dazu können in der Tasmota-Konfiguration vorgegeben werden (Einstellungen/MQTT).
-Es können im Script aber auch mehrere websend Aufrufe, z.B. für die Weitermeldung der aktuellen Ei und Eo Zählerstände ergänzt werden.
+Es können im Script aber auch mehrere websend Aufrufe, 
+z.B. für die Weitermeldung der aktuellen Ei und Eo Zählerstände an andere Empfänger ergänzt werden.
 
-Im Router des Teilnehmers eine statische Adresse für den ESP-Teilnehmer vergeben ...198
 
-Falls das nicht geht, kann im konfig-dialog des esp eine adresse manuell zugeteilt werden.
-### Konfiguration ESP-Teilnehmer:
-Die Arduino-IDE auf dem Laptop starten.
+## Ändern der Konfiguration im vZEVTeilnehmer
+Den ESP-Teilnehmer per USB mit einem PC/Laptop verbinden.  
+Im Laptop die Arduino IDE starten und das .ino laden.
+Den Serial Monitor öffnen.  
+Den ESP resetten.   
+Es kommt ein Hinweis, dass durch Eingabe von 'c' (in der Message-Zeile) innerhalb von 5 Sekunden 
+die Konfiguration angepasst werden kann.  
 
-**Vorgehen zum Ändern der Konfiguration**
-den ESP-Teilnehmer per USB verbinden. Den Serial Monitor öffnen. Den ESP neu booten. Es kommt ein Hinweis, dass durch Eingabe von 'c' (in der Message-Zeile) innerhalb von 3 Sekunden die Konfiguration angepasst werden kann.
-Beim starten kann - innerhalb von 3 Sekunden - durch Eingabe von "c" die Konfiguration aufgerufen werden.
-mit "info" kann die aktuelle Einstellung angezeigt werden.
+--- KONFIGURATIONS-MODUS AKTIV ---  
+Befehle:  
+- isStaticLease=on oder isStaticLease=off"  
+- ip=<adr> | gw=<adr> | sn=<adr>")  
+- teilnehmerId=<nr>  
+- vzevUrl=<mai3.ddnsking.com>  
+- debug=on | debug=off  
+- info | exit"  
+
+mit "info" kann die aktuelle Konfiguration angezeigt werden.
 
 #### Mögliche Einstellungen:
 - (" static=on | static=off");
-	Unterscheidet zwischen statischer IP durch den Router oder Verwendung der Vorgabewerte ip, gw, sn
+	Unterscheidet zwischen statischer IP durch den Router oder der Anwendung
+der Vorgabewerte ip, gw, sn
 
 - (" ip= \<adr\> | gw=\<adr\> | sn=\<adr\>");
 	die ip adresse in der form xxx.xxx.xxx.xxx des Teilnehmer-ESP
-	**Diese Adresse muss in seinem gPlugM Skript als Ziel im websend übereinstimmen** -> [[vZEV gPlugM]
-	Die gw Adresse ist der Internet-gateway, normalerweise die IP des Routers
-	Die sn Adresse ist die ip-Maske, normalerweise 255.255.255.0
+	**Diese Adresse muss in seinem gPlugM Skript als Ziel im websend übereinstimmen**  
+  	Die gw Adresse ist der Internet-gateway, normalerweise die IP des Routers  
+	Die sn Adresse ist die ip-Maske, normalerweise 255.255.255.0  
 		
-- (" teilnehmer=\<nr\>");
-	Die Teilnehmer-Nummer 1..8 welche auf dem ESP-Gehäuse steht
+- (" teilnehmer=\<nr\>");  
+	Die Teilnehmer-Nummer 1..8 welche auf dem ESP-Gehäuse steht  
 	
 - (" verwalter=<http://mai3.ddnsking.com:60000/vzev/update>");
 	die URL des vZEV-Verwalter-ESP
