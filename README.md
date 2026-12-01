@@ -8,7 +8,7 @@ Das Gerät wartet auf Websend Meldungen zu Leistung/Energie am Hausanschluss
 Die Daten werden per http-Post an einen vZEVVerwalterESP gesendet  
 
 Der VerwalterESP summiert eingehende Meldungen und meldet im Respond die Anweisung zur Visualisierung
-der aktuellen Gesamtleistung mittels blinkender LED's 
+der aktuellen Gesamtleistung mittels blinkender LED's zurück
 
 ## Voraussetzungen
 Das Gerät funktioniert im Zusammenhang mit einem gPlugM resp, einem Gerät, welches über Websend
